@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>goWatch - Смотреть вместе</title>
+    <meta charset="utf-8">
+    <link id="theme" rel="stylesheet" type="text/css">
+    <link rel="stylesheet" href="/css/goWatch.css">
+    <!-- Иконка сайта (favicon) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+</head>
+<body>
+
+    <!-- Экран загрузки -->
+    <div id="loadingScreen">
+        <div class="loading-icon">🎬</div>
+        <div id="loadingText">Загружаем goWatch...</div>
+    </div>
+
+    <!-- Приветственный экран -->
+    <div id="welcome">
+        <div class="welcome-icon">🎬</div>
+        <h2>Добро пожаловать в goWatch</h2>
+        <p class="welcome-subtitle">Смотрите видео вместе с друзьями, где бы вы ни были</p>
+        <label class="welcome-label">Ваше имя</label>
+        <input type="text" id="nameInput" placeholder="Например: Алексей">
+        <div class="welcome-buttons">
+            <button class="btn-primary" onclick="joinRoom()">Присоединиться</button>
+            <button class="btn-secondary" onclick="joinRoom()">Пропустить</button>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс -->
+    <div id="main" style="display:none;">
+        <!-- Левая/центральная часть (всё, кроме чата) -->
+        <div id="mainContent">
+            <h1>🎬 goWatch</h1>
+            <p class="main-subtitle">Совместный просмотр видео в реальном времени</p>
+            <div class="input-section">
+                <label class="input-label">🔗 Вставьте ссылку на видео</label>
+                <input type="text" id="urlInput" placeholder="https://youtube.com/watch?v=... или прямая ссылка .mp4">
+                <div class="url-example">Поддерживаются: прямые ссылки (.mp4, .webm, .m3u8/HLS), YouTube (youtube.com или youtu.be)</div>
+                <button id="loadBtn" onclick="loadVideo()">▶️ Загрузить и смотреть</button>
+                <button id="syncBtn" onclick="syncWithRoom()" title="Синхронизироваться с комнатой">🔄 Догнать</button>
+                <div id="status"></div>
+            </div>
+
+            <!-- Гибридная область: панель зрителей слева, видео по центру -->
+            <div id="contentWrapper">
+                <!-- Панель зрителей (слева) -->
+                <div id="viewersPanel">
+                    <div id="viewersPanelTitle">👥 Зрители</div>
+                    <div id="viewersList"></div>
+                </div>
+
+                <!-- Видеоконтейнер (центр) -->
+                <div id="videoContainer">
+                    <!-- Плейсхолдер до загрузки видео -->
+                    <div id="videoPlaceholder">
+                        <div class="placeholder-icon">🎥</div>
+                        <h2>Здесь появится видео</h2>
+                        <p>Вставьте ссылку выше и нажмите «Загрузить», чтобы начать совместный просмотр</p>
+                        <div class="placeholder-hints">
+                            <div class="hint-card">
+                                <span class="hint-icon">📎</span>
+                                <span>Прямые ссылки на .mp4 или .m3u8</span>
+                            </div>
+                            <div class="hint-card">
+                                <span class="hint-icon">▶️</span>
+                                <span>YouTube-видео по обычной ссылке</span>
+                            </div>
+                            <div class="hint-card">
+                                <span class="hint-icon">👥</span>
+                                <span>Смотрите синхронно с друзьями</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Обычный плеер -->
+                    <div id="videoWrapper">
+                        <div class="actionToast"></div>
+                        <video id="videoPlayer"></video>
+                        <div id="videoOverlay"></div>
+                        <div id="videoControls">
+                            <button id="vidPlayBtn" onclick="toggleVideoPlay()">▶️</button>
+                            <input type="range" id="vidSeekBar" min="0" max="100" value="0" oninput="onVideoSeek(this.value)">
+                            <span id="vidTime">0:00 / 0:00</span>
+                            <input type="range" id="vidVolume" min="0" max="100" value="100" oninput="onVideoVolume(this.value)">
+                            <select id="vidSpeed" onchange="onVideoSpeed(this.value)">
+                                <option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="0.75">0.75x</option>
+                                <option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option>
+                            </select>
+                            <select id="vidQuality" onchange="onVideoQuality(this.value)">
+                                <option value="auto">Авто</option>
+                            </select>
+                            <button id="vidFullBtn" onclick="toggleVideoFullscreen()">⛶</button>
+                        </div>
+                    </div>
+
+                    <!-- YouTube-плеер -->
+                    <div id="youtubeWrapper">
+                        <div class="actionToast"></div>
+                        <div id="ytPlayer"></div>
+                        <div id="ytOverlay"></div>
+                    </div>
+
+                    <!-- Контролы YouTube -->
+                    <div id="ytControls">
+                        <button id="ytPlayBtn" onclick="togglePlay()">▶️ Play</button>
+                        <input type="range" id="ytSeekBar" min="0" max="100" value="0" oninput="onSeek(this.value)">
+                        <span id="ytTime">0:00 / 0:00</span>
+                        <input type="range" id="ytVolume" min="0" max="100" value="100" oninput="setVolume(this.value)" title="Громкость">
+                        <select id="ytQuality" onchange="setQuality(this.value)">
+                            <option value="auto">Авто</option>
+                            <option value="small">360p</option>
+                            <option value="medium">720p</option>
+                            <option value="hd1080">1080p</option>
+                        </select>
+                        <button id="ytFullBtn" onclick="toggleFullscreen()">⛶</button>
+                    </div>
+                </div><!-- /videoContainer -->
+            </div><!-- /contentWrapper -->
+
+            <!-- История просмотра -->
+            <div id="historySection">
+                <div class="collapsible-header" onclick="toggleCollapse('historyList')">
+                    📜 История просмотра <span class="collapse-arrow">▼</span>
+                </div>
+                <div id="historyList" class="collapsible-body" style="display:none;">
+                    <p style="color:#999;">Здесь будет список добавленных ссылок с возможностью переименования.</p>
+                </div>
+            </div>
+
+            <!-- Статистика просмотров -->
+            <div id="statsSection">
+                <div class="collapsible-header" onclick="toggleCollapse('statsList')">
+                    📊 Статистика просмотра серий <span class="collapse-arrow">▼</span>
+                </div>
+                <div id="statsList" class="collapsible-body" style="display:none;">
+                    <p style="color:#999;">Здесь будет статистика (по дням или по каждой серии).</p>
+                </div>
+            </div>
+        </div><!-- /mainContent -->
+
+        <!-- Чат / Заметки (справа) -->
+        <div id="chatPanel">
+            <div id="chatPanelTitle">💬 Заметки</div>
+            <div id="chatContent">
+                <p style="color:#999; font-size:14px;">Здесь будут заметки и тайминги.</p>
+                <!-- Картинка map.png, разворачивается по клику -->
+                <img src="/static/map.png" id="mapImage" alt="Карта" style="width:100%; border-radius:8px; margin-top:10px; cursor:pointer;" onclick="expandImage()" title="Нажмите, чтобы развернуть на весь экран">
+            </div>
+        </div>
+    </div><!-- /main -->
+
+    <!-- Модальное окно для развёрнутой картинки -->
+    <div id="imageModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:10000; justify-content:center; align-items:center;" onclick="closeModal()">
+        <img id="modalImage" src="" style="max-width:90%; max-height:90%; object-fit:contain; cursor:pointer;" onclick="event.stopPropagation()">
+    </div>
+
+    <!-- Скрипты -->
+    <script src="https://www.youtube.com/iframe_api" defer></script>
+    <script src="/js/goWatch.js" defer></script>
+
+    <!-- Скрываем экран загрузки -->
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                var loadingScreen = document.getElementById('loadingScreen');
+                if (loadingScreen) {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(function() {
+                        if (loadingScreen) loadingScreen.style.display = 'none';
+                    }, 500);
+                }
+            }, 300);
+        });
+    </script>
+</body>
+</html>
