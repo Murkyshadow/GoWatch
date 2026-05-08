@@ -83,6 +83,7 @@
                         <div id="videoControls">
                             <button id="vidPlayBtn" onclick="toggleVideoPlay()">▶️</button>
                             <input type="range" id="vidSeekBar" min="0" max="100" value="0" oninput="onVideoSeek(this.value)">
+                            <div id="seekTooltip" class="seek-tooltip"></div>
                             <span id="vidTime">0:00 / 0:00</span>
                             <input type="range" id="vidVolume" min="0" max="100" value="100" oninput="onVideoVolume(this.value)">
                             <select id="vidSpeed" onchange="onVideoSpeed(this.value)">

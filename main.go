@@ -315,5 +315,6 @@ func securityHeaders(next http.Handler) http.Handler {
 	})
 }
 
+// для теста
 // https://video2.anilib.me/.%D0%B0s//uploads/converted_videos/anime/26629/players/141276/253a2a08-44c3-4245-8f48-045c89f683e1_1080.mp4
 // https://video2.anilib.me/.%D0%B0s//uploads/converted_videos/anime/26629/players/140543/e62bbb66-f34a-48e6-ab9a-610e4103f87e_1080.mp4

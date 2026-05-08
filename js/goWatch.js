@@ -109,6 +109,7 @@ function resetVideoUI() {
     document.getElementById('vidTime').innerHTML = '0:00 / 0:00';
     stopVideoProgress();
     statusEl.innerHTML = '';
+    document.getElementById('vidVolume').style.setProperty('--volume-progress', '100%');
 }
 
 function resetYoutubeUI() {
@@ -481,8 +482,8 @@ function onVideoSeek(value) {
 
 function onVideoVolume(value) {
     video.volume = parseInt(value) / 100;
+    document.getElementById('vidVolume').style.setProperty('--volume-progress', value + '%');
 }
-
 function onVideoSpeed(value) {
     Player.setPlaybackRate(parseFloat(value));
 }
@@ -683,6 +684,36 @@ if (ytOverlay) {
     });
 }
 
+
+// ========== Автоскрытие контролов обычного видео ==========
+let videoControlsTimer = null;
+const videoControlsEl = document.getElementById('videoControls');
+const videoWrapperEl = document.getElementById('videoWrapper');
+
+function showVideoControls() {
+    if (!videoControlsEl || !videoWrapperEl) return;
+    videoControlsEl.style.opacity = '1';
+    videoWrapperEl.classList.remove('hide-cursor'); // показываем курсор
+    clearTimeout(videoControlsTimer);
+    videoControlsTimer = setTimeout(() => {
+        videoControlsEl.style.opacity = '0';
+        videoWrapperEl.classList.add('hide-cursor');   // скрываем курсор
+    }, 3000);
+}
+
+document.addEventListener('mousemove', (e) => {
+    if (videoWrapperEl && videoWrapperEl.contains(e.target)) {
+        showVideoControls();
+    }
+});
+
+
+// При уходе мыши с плеера – можно сразу не скрывать, таймер сам отработает.
+// Также при pause/play не сбрасываем, чтобы не мешать.
+
+
+
+
 // ========== Глобальные горячие клавиши ==========
 window.addEventListener('keydown', function(event) {
     if (event.code === 'Space') {
@@ -855,3 +886,25 @@ function closeModal() {
     document.body.style.overflow = '';
 }
 
+
+
+const seekBar = document.getElementById('vidSeekBar');
+const seekTooltip = document.getElementById('seekTooltip');
+
+function updateSeekTooltip(e) {
+    if (!video.duration) return;
+    const seekRect = seekBar.getBoundingClientRect();
+    const parentRect = seekBar.parentNode.getBoundingClientRect(); // #videoControls
+    const x = e.clientX - seekRect.left;
+    const ratio = Math.min(Math.max(x / seekRect.width, 0), 1);
+    const time = ratio * video.duration;
+
+    seekTooltip.textContent = formatTime(time);
+    // left в пикселях относительно родителя (#videoControls)
+    seekTooltip.style.left = (seekRect.left - parentRect.left + x) + 'px';
+    seekTooltip.style.opacity = 1;
+}
+
+seekBar.addEventListener('mousemove', updateSeekTooltip);
+seekBar.addEventListener('mouseenter', () => seekTooltip.style.opacity = 1);
+seekBar.addEventListener('mouseleave', () => seekTooltip.style.opacity = 0);
