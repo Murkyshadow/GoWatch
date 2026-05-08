@@ -570,21 +570,22 @@ function hideControls() {
     controlsVisible = false;
 }
 
+// Убираем закругление в полноэкранном режиме и возвращаем обратно
 document.addEventListener('fullscreenchange', () => {
-    const controls = document.getElementById('ytControls');
-    const videoContainer = document.getElementById('videoContainer');
-
-    if (currentMode === 'youtube' && controls && videoContainer) {
-        if (!document.fullscreenElement) {
-            videoContainer.appendChild(controls);
-            controls.removeAttribute('style');
-            controls.style.display = 'flex';
-            controls.style.width = '100%';
-            controls.classList.remove('hidden-controls');
-            clearTimeout(hideControlsTimer);
-        } else {
-            showControls();
+    const videoWrapper = document.getElementById('videoWrapper');
+    const youtubeWrapper = document.getElementById('youtubeWrapper');
+    
+    if (document.fullscreenElement) {
+        // Полноэкранный режим: убираем border-radius у того плеера, который активен
+        if (videoWrapper && document.fullscreenElement === videoWrapper) {
+            videoWrapper.style.borderRadius = '0';
+        } else if (youtubeWrapper && document.fullscreenElement === youtubeWrapper) {
+            youtubeWrapper.style.borderRadius = '0';
         }
+    } else {
+        // Выход из fullscreen: возвращаем закругление
+        if (videoWrapper) videoWrapper.style.borderRadius = '';
+        if (youtubeWrapper) youtubeWrapper.style.borderRadius = '';
     }
 });
 
