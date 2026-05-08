@@ -694,11 +694,11 @@ const videoWrapperEl = document.getElementById('videoWrapper');
 function showVideoControls() {
     if (!videoControlsEl || !videoWrapperEl) return;
     videoControlsEl.style.opacity = '1';
-    videoWrapperEl.classList.remove('hide-cursor'); // показываем курсор
+    videoWrapperEl.classList.remove('hide-cursor');
     clearTimeout(videoControlsTimer);
     videoControlsTimer = setTimeout(() => {
         videoControlsEl.style.opacity = '0';
-        videoWrapperEl.classList.add('hide-cursor');   // скрываем курсор
+        videoWrapperEl.classList.add('hide-cursor');
     }, 3000);
 }
 
@@ -707,13 +707,6 @@ document.addEventListener('mousemove', (e) => {
         showVideoControls();
     }
 });
-
-
-// При уходе мыши с плеера – можно сразу не скрывать, таймер сам отработает.
-// Также при pause/play не сбрасываем, чтобы не мешать.
-
-
-
 
 // ========== Глобальные горячие клавиши ==========
 window.addEventListener('keydown', function(event) {
@@ -857,12 +850,37 @@ function syncWithRoom() {
     sendToServer({ type: 'sync_request' });
 }
 
+// ========== Управление панелями ==========
+function toggleLeft() {
+    const group = document.getElementById('viewersGroup');
+    group.classList.toggle('open');
+}
 
-// Развернуть/свернуть секцию
+function toggleRight() {
+    const container = document.getElementById('notesPanel');
+    const btn = container.querySelector('.tab-btn');
+    const content = container.querySelector('.panel-content');
+    const isOpening = !container.classList.contains('open');
+
+    if (isOpening) {
+        const gap = btn.offsetHeight - btn.offsetWidth;
+        content.style.marginTop = '-' + (gap) + 'px';
+        container.style.width = btn.offsetHeight + 'px';
+        container.classList.add('open');
+    } else {
+        container.classList.remove('open');
+        setTimeout(() => {
+            container.style.width = '40px';
+            content.style.marginTop = '0px';
+        }, 1500);
+    }
+}
+
+// Функция для сворачивания/разворачивания секций (история, статистика)
 function toggleCollapse(id) {
     const body = document.getElementById(id);
     const header = body.previousElementSibling;
-    if (body.style.display === 'none') {
+    if (body.style.display === 'none' || body.style.display === '') {
         body.style.display = 'block';
         header.classList.add('open');
     } else {
@@ -871,23 +889,25 @@ function toggleCollapse(id) {
     }
 }
 
-// Модальное окно для картинки map.png
-const imageModal = document.getElementById('imageModal');
-const modalImage = document.getElementById('modalImage');
-
+// Модальное окно для картинки (если используется)
 function expandImage() {
     const img = document.getElementById('mapImage');
-    modalImage.src = img.src;
-    imageModal.style.display = 'flex';
-    document.body.style.overflow = 'hidden'; // запретить прокрутку
+    const modal = document.getElementById('imageModal');
+    const modalImg = document.getElementById('modalImage');
+    if (img && modal && modalImg) {
+        modalImg.src = img.src;
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
 }
 
 function closeModal() {
-    imageModal.style.display = 'none';
-    document.body.style.overflow = '';
+    const modal = document.getElementById('imageModal');
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
 }
-
-
 
 const seekBar = document.getElementById('vidSeekBar');
 const seekTooltip = document.getElementById('seekTooltip');
@@ -895,13 +915,12 @@ const seekTooltip = document.getElementById('seekTooltip');
 function updateSeekTooltip(e) {
     if (!video.duration) return;
     const seekRect = seekBar.getBoundingClientRect();
-    const parentRect = seekBar.parentNode.getBoundingClientRect(); // #videoControls
+    const parentRect = seekBar.parentNode.getBoundingClientRect();
     const x = e.clientX - seekRect.left;
     const ratio = Math.min(Math.max(x / seekRect.width, 0), 1);
     const time = ratio * video.duration;
 
     seekTooltip.textContent = formatTime(time);
-    // left в пикселях относительно родителя (#videoControls)
     seekTooltip.style.left = (seekRect.left - parentRect.left + x) + 'px';
     seekTooltip.style.opacity = 1;
 }

@@ -158,20 +158,18 @@ body {
 }
 
 /* ========== Основной интерфейс ========== */
-/* ========== Основной интерфейс ========== */
 #main {
-    max-width: 1400px;       /* немного шире, чтобы вместить чат */
+    max-width: 1400px;
     margin: 0 auto;
     padding: 40px 24px;
-    display: flex;           /* включает flex-контейнер */
-    gap: 24px;               /* расстояние между колонками */
-    align-items: flex-start; /* выравниваем по верху */
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
 }
 
-/* Левая/центральная часть занимает всё доступное пространство */
 #mainContent {
     flex: 1;
-    min-width: 0;            /* чтобы flex правильно сжимался */
+    min-width: 0;
 }
 
 #main h1 {
@@ -261,13 +259,12 @@ body {
     font-weight: 500;
 }
 
-
 /* ========== Плейсхолдер видео 16:9 ========== */
 #videoPlaceholder {
     width: 100%;
     aspect-ratio: 16 / 9;
     background: #fff;
-    border-radius: 16px;
+    border-radius: 0 16px 16px 0;   /* левый угол прямой, правый закруглён */
     box-shadow: 0 8px 30px rgba(0,0,0,0.08);
     display: flex;
     flex-direction: column;
@@ -326,16 +323,15 @@ body {
 
 /* ========== Обычный плеер (video) ========== */
 #videoWrapper {
-    display: none; /* показан при загрузке видео */
+    display: none;
     position: relative;
     width: 100%;
     aspect-ratio: 16/9;
     background: #000;
-    border-radius: 12px;
+    border-radius: 0 12px 12px 0;   /* острый слева */
     overflow: hidden;
 }
 
-/* Скрываем курсор у оверлея и самого видео, когда контролы исчезают */
 #videoWrapper.hide-cursor,
 #videoWrapper.hide-cursor #videoOverlay,
 #videoWrapper.hide-cursor video {
@@ -379,7 +375,6 @@ body {
     z-index: 2;
 }
 
-/* Play/Pause */
 #vidPlayBtn {
     background: none !important;
     color: var(--text-light) !important;
@@ -399,7 +394,6 @@ body {
     opacity: 1;
 }
 
-/* Прогресс-бар */
 #vidSeekBar {
     -webkit-appearance: none;
     appearance: none;
@@ -437,7 +431,6 @@ body {
     margin-top: -4px;
 }
 
-/* Тайминг */
 #vidTime {
     font-size: 13px;
     color: var(--text-light);
@@ -449,7 +442,6 @@ body {
     min-width: 80px;
 }
 
-/* Громкость */
 #vidVolume {
     -webkit-appearance: none;
     appearance: none;
@@ -480,11 +472,10 @@ body {
     border-radius: 50%;
     background: white;
     cursor: pointer;
-    margin-top: -4px;      /* ← теперь кружок всегда по центру */
+    margin-top: -4px;
     border: none;
 }
 
-/* Селекты (скорость, качество) */
 #vidSpeed, #vidQuality {
     background: #1e1e1e !important;
     color: white !important;
@@ -496,7 +487,6 @@ body {
     font-family: inherit;
 }
 
-/* Кнопка полноэкранного режима */
 #vidFullBtn {
     background: none !important;
     border: none !important;
@@ -512,12 +502,12 @@ body {
 
 /* ========== YouTube-обёртка ========== */
 #youtubeWrapper {
-    display: none; /* показан при загрузке YouTube */
+    display: none;
     position: relative;
     width: 100%;
     aspect-ratio: 16/9;
     background: #000;
-    border-radius: 12px;
+    border-radius: 0 12px 12px 0;   /* острый слева */
     overflow: hidden;
     box-shadow: 0 8px 30px rgba(0,0,0,0.12);
 }
@@ -539,13 +529,13 @@ body {
     height: 100%;
     z-index: 2;
     background: transparent;
-    display: none; /* показывается в JS */
+    display: none;
     cursor: pointer;
 }
 
 /* ========== YouTube-контролы ========== */
 #ytControls {
-    display: none; /* показан при загрузке YouTube */
+    display: none;
     gap: 12px;
     align-items: center;
     flex-wrap: wrap;
@@ -610,7 +600,7 @@ body {
     width: 80px;
 }
 
-/* ========== Кастомные range-инпуты (общие) ========== */
+/* ========== Кастомные range-инпуты ========== */
 input[type=range] {
     -webkit-appearance: none;
     appearance: none;
@@ -649,6 +639,27 @@ input[type=range]::-webkit-slider-thumb {
     margin-bottom: 10px;
 }
 
+/* ========== Кнопка синхронизации ========== */
+#syncBtn {
+    margin-top: 12px;
+    padding: 12px 28px;
+    font-size: 15px;
+    border-radius: 12px;
+    border: none;
+    background: #10b981;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+}
+
+#syncBtn:hover {
+    background: #059669;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+}
+
 /* ========== Адаптив ========== */
 @media (max-width: 600px) {
     #welcome {
@@ -669,111 +680,17 @@ input[type=range]::-webkit-slider-thumb {
     }
 }
 
-
-
 /* ---------- Обёртка для панели и видео ---------- */
 #contentWrapper {
     display: flex;
-    gap: 20px;
-    align-items: flex-start;
+    gap: 0;
+    align-items: stretch;
     margin-top: 20px;
 }
 
-/* Панель зрителей (слева) */
-#viewersPanel {
-    width: 250px;
-    min-width: 180px;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-    padding: 16px;
-    max-height: 70vh;
-    overflow-y: auto;
-    position: sticky;
-    top: 20px;
-}
-
-#viewersPanelTitle {
-    font-size: 16px;
-    font-weight: 600;
-    color: #1a1a2e;
-    margin-bottom: 12px;
-    text-align: center;
-}
-
-.viewer-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 0;
-    border-bottom: 1px solid #eee;
-    font-size: 14px;
-}
-
-.viewer-name {
-    flex: 1;
-    font-weight: 500;
-    color: #333;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.viewer-time {
-    color: #666;
-    font-size: 12px;
-    white-space: nowrap;
-}
-
-.viewer-status {
-    font-size: 16px;
-    min-width: 20px;
-    text-align: right;
-}
-
-/* Цвета статусов */
-.status-playing { color: #10b981; }
-.status-paused  { color: #f59e0b; }
-.status-offline { color: #ef4444; }
-
-/* Адаптация для мобильных */
-@media (max-width: 800px) {
-    #contentWrapper {
-        flex-direction: column;
-    }
-    #viewersPanel {
-        width: 100%;
-        position: static;
-        max-height: 30vh;
-    }
-}
-
-#syncBtn {
-    margin-top: 12px;
-    padding: 12px 28px;
-    font-size: 15px;
-    border-radius: 12px;
-    border: none;
-    background: #10b981;            /* зелёный, как сигнал синхронизации */
-    color: #fff;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: 'Inter', sans-serif;
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-}
-
-#syncBtn:hover {
-    background: #059669;
-    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
-}
-
-
-
-
-/* ========== Видеоконтейнер ========== */
+/* Видеоконтейнер */
 #videoContainer {
-    position: relative; /* для абсолютного позиционирования уведомлений */
+    position: relative;
     margin-top: 0;
     padding: 0;
     flex: 1;
@@ -812,86 +729,7 @@ input[type=range]::-webkit-slider-thumb {
     font-weight: 500;
 }
 
-
-
-
-/* ---------- Чат-панель (справа) ---------- */
-/* Чат-панель (справа) */
-#chatPanel {
-    width: 300px;
-    min-width: 220px;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-    padding: 16px;
-    max-height: calc(100vh - 100px);
-    overflow-y: auto;
-    position: sticky;
-    top: 20px;
-    margin-top: 83px;
-}
-
-#chatPanelTitle {
-    font-size: 16px;
-    font-weight: 600;
-    color: #1a1a2e;
-    margin-bottom: 12px;
-    text-align: center;
-}
-
-/* ---------- Секции истории и статистики ---------- */
-#historySection, #statsSection {
-    margin-top: 20px;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
-    overflow: hidden;
-}
-
-.collapsible-header {
-    padding: 14px 20px;
-    font-size: 16px;
-    font-weight: 600;
-    color: #1a1a2e;
-    cursor: pointer;
-    background: #f9f9f9;
-    border-bottom: 1px solid #eee;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: background 0.2s;
-}
-.collapsible-header:hover {
-    background: #f0f0f0;
-}
-
-.collapsible-body {
-    padding: 16px 20px;
-    border-top: 1px solid #eee;
-}
-
-.collapse-arrow {
-    font-size: 12px;
-    transition: transform 0.2s;
-}
-.collapsible-header.open .collapse-arrow {
-    transform: rotate(180deg);
-}
-
-/* Адаптивность: на узких экранах чат уходит вниз */
-@media (max-width: 900px) {
-    #contentWrapper {
-        flex-wrap: wrap;
-    }
-    #chatPanel {
-        width: 100%;
-        position: static;
-        max-height: none;
-        margin-top: 20px;
-    }
-}
-
-
+/* Тултип перемотки */
 .seek-tooltip {
     position: absolute;
     bottom: 50px;
@@ -906,5 +744,214 @@ input[type=range]::-webkit-slider-thumb {
     transition: opacity 0.15s;
     white-space: nowrap;
     z-index: 20;
-    transform: translateX(-50%);   /* ← чётко над курсором */
+    transform: translateX(-50%);
+}
+
+/* ----- Левая панель (зрители) ----- */
+.panel-group.left {
+    order: -1;
+    display: flex; align-items: stretch;
+    width: 40px; transition: width 0.4s ease; flex-shrink: 0;
+}
+.panel-group.left.open { width: 260px; }
+
+.vertical-tab {
+    width: 40px; background: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    writing-mode: vertical-rl; text-orientation: mixed;
+    font-weight: 600; font-size: 14px; letter-spacing: 2px;
+    user-select: none;
+    border-radius: 12px 0 0 12px;   /* правая сторона прямая, левая закруглена */
+    flex-shrink: 0; z-index: 2;
+    transition: opacity 0.3s ease;
+}
+
+.panel-group.left.open .vertical-tab {
+    opacity: 0;
+    pointer-events: none;
+    width: 0;           /* чтобы не занимала место */
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+
+.side-panel {
+    width: 0; overflow: hidden; background: #fff;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column;
+    border-radius: 16px 0 0 16px;   /* правая сторона прямая, левая закруглена */
+    height: 100%;
+}
+.panel-group.left.open .side-panel { width: 100%; }
+
+/* ----- Правая панель (заметки) – анимация поворота ----- */
+.panel-container.right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 40px;
+    transition: width 0.6s ease;
+    flex-shrink: 0;
+    align-self: flex-start;
+    margin-top: 84px;   /* выравнивание с input-section */
+}
+
+.tab-btn {
+    width: 40px; height: 160px; background: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    font-weight: 600; font-size: 16px; color: #333;
+    user-select: none;
+    border-radius: 8px;
+    transform-origin: 20px 20px;;
+    position: relative;
+    transition: transform 0.6s ease 0.8s, border-radius 0.6s ease 0.8s;
+}
+
+.tab-emoji {
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.6s ease 0.8s;   /* ← теперь ждёт 0.8 с перед поворотом */
+}
+
+.tab-text {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    letter-spacing: 2px;
+    margin-top: 4px;
+}
+
+.panel-content {
+    width: 100%; max-height: 0; overflow: hidden; background: #fff;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    transition: max-height 0.8s ease-in-out;
+    border-radius: 0 0 8px 8px;
+    margin-top: 0;
+}
+
+.panel-container.right.open .tab-btn {
+    transform: rotate(-90deg);
+    border-radius: 0 8px 8px 0;
+    transition: transform 0.6s ease, border-radius 0.6s ease;
+}
+.panel-container.right.open .tab-emoji {
+    transform: rotate(90deg);
+    transition: transform 0.6s ease;
+}
+.panel-container.right.open .panel-content {
+    max-height: 300px;
+    transition: max-height 0.8s ease-in-out 0.6s;
+}
+
+/* Общие элементы панелей */
+.panel-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 16px; border-bottom: 1px solid #eee; font-weight: 600;
+}
+.panel-body { 
+    padding: 16px; 
+    color: #333; 
+    font-size: 14px; 
+    overflow-y: auto; }
+
+.close-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: none;
+    background: #f0f2f5; cursor: pointer; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+}
+
+/* История / статистика */
+#historySection, #statsSection {
+    margin-top: 20px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+.collapsible-header {
+    padding: 14px 20px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a1a2e;
+    cursor: pointer;
+    background: #f9f9f9;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: background 0.2s;
+}
+.collapsible-header:hover { background: #f0f0f0; }
+
+.collapsible-body {
+    padding: 16px 20px;
+    border-top: 1px solid #eee;
+}
+.collapse-arrow {
+    font-size: 12px;
+    transition: transform 0.2s;
+}
+.collapsible-header.open .collapse-arrow { transform: rotate(180deg); }
+
+/* Адаптивность */
+@media (max-width: 800px) {
+    .app { flex-direction: column; }
+    .video { width: 100%; }
+    .panel-group.left, .panel-container.right {
+        width: 100% !important; order: 0; margin-bottom: 10px;
+    }
+    .vertical-tab, .tab-btn {
+        writing-mode: horizontal-tb; width: auto; padding: 8px 16px;
+        border-radius: 12px 12px 0 0 !important; height: auto;
+    }
+}
+
+/* Острый левый край для плееров и плейсхолдера */
+#videoWrapper,
+#youtubeWrapper {
+    border-radius: 0 12px 12px 0 !important;
+}
+
+#videoPlaceholder {
+    border-radius: 0 16px 16px 0;
+}
+
+/* Стили для панели зрителей */
+.viewer-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    flex-wrap: nowrap;
+}
+
+.viewer-name {
+    flex: 1;
+    font-weight: 500;
+    color: #333;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.viewer-time {
+    color: #666;
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.viewer-status {
+    font-size: 16px;
+    min-width: 20px;
+    text-align: right;
+    flex-shrink: 0;
 }
